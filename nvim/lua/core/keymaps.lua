@@ -23,3 +23,9 @@ map('n', '<leader>e', function()
   end
 end, { desc = 'Toggle file explorer' })
 map('n', '-', '<cmd>Oil<cr>', { desc = 'Open parent directory' })
+
+-- built-in undotree (Neovim 0.12+), loaded on first use
+map('n', '<leader>u', function()
+  vim.cmd.packadd 'nvim.undotree'
+  vim.cmd.Undotree()
+end, { desc = 'Toggle [U]ndotree' })

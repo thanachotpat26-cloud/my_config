@@ -12,9 +12,7 @@ return {
     'neovim/nvim-lspconfig',
     event = { 'BufReadPre', 'BufNewFile' },
     dependencies = {
-      { 'mason-org/mason.nvim', opts = {} },
-      'mason-org/mason-lspconfig.nvim',
-      'WhoIsSethDaniel/mason-tool-installer.nvim',
+      { 'mason-org/mason.nvim', opts = {} }, -- puts Mason's bin/ on PATH
       { 'j-hui/fidget.nvim', opts = {} },
       'saghen/blink.cmp',
     },
@@ -144,14 +142,44 @@ return {
         vim.lsp.config(name, server)
       end
 
-      require('mason-lspconfig').setup {}
-
-      require('mason-tool-installer').setup {
-        ensure_installed = { 'clangd', 'pyright', 'rust-analyzer', 'lua-language-server', 'stylua', 'clang-format' },
-        run_on_start = true,
-        start_delay = 1000,
-        notify = false,
+      -- Explicit list instead of mason-lspconfig (which loaded the Mason registry on every file open).
+      -- Each server only attaches to its own filetypes. Add new ones here.
+      vim.lsp.enable {
+        'clangd',
+        'pyright',
+        'ruff',
+        'lua_ls',
+        'rust_analyzer',
+        'bashls',
+        'lemminx', -- xml / urdf / xacro
+        'neocmake',
+        'docker_language_server',
       }
     end,
+  },
+  {
+    -- Not loaded during normal editing. On a fresh machine run :MasonToolsInstall once.
+    'WhoIsSethDaniel/mason-tool-installer.nvim',
+    cmd = { 'MasonToolsInstall', 'MasonToolsInstallSync', 'MasonToolsUpdate', 'MasonToolsClean' },
+    dependencies = { { 'mason-org/mason.nvim', opts = {} } },
+    opts = {
+      ensure_installed = {
+        -- LSP servers
+        'clangd',
+        'pyright',
+        'ruff',
+        'lua-language-server',
+        'rust-analyzer',
+        'bash-language-server',
+        'lemminx',
+        'neocmakelsp',
+        'docker-language-server',
+        -- formatters
+        'stylua',
+        'clang-format',
+        'prettierd',
+      },
+      run_on_start = false,
+    },
   },
 }

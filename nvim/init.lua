@@ -11,6 +11,14 @@ if not (vim.uv or vim.loop).fs_stat(lazypath) then
 end
 vim.opt.rtp:prepend(lazypath)
 
-require('lazy').setup 'plugins'
+require('lazy').setup('plugins', {
+  change_detection = { notify = false },
+  performance = {
+    rtp = {
+      -- built-in plugins never used here (oil replaces netrw's file browsing)
+      disabled_plugins = { 'gzip', 'tarPlugin', 'zipPlugin', 'tohtml', 'tutor', 'rplugin' },
+    },
+  },
+})
 vim.filetype.add { extension = { urdf = 'xml', xacro = 'xml', ino = 'cpp' } }
 vim.cmd.colorscheme 'rose-pine'

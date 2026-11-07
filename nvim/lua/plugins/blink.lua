@@ -50,7 +50,7 @@ return {
       },
     },
     snippets = { preset = 'default' },
-    fuzzy = { implementation = 'lua' },
+    fuzzy = { implementation = 'prefer_rust_with_warning' }, -- prebuilt Rust matcher (faster, typo-tolerant)
     signature = { enabled = true },
   },
 }

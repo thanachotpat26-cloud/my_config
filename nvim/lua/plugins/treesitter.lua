@@ -31,7 +31,6 @@ return {
       'vim',
       'vimdoc',
       'python',
-      'ruby',
     }
     vim.api.nvim_create_autocmd('User', {
       pattern = 'VeryLazy',
