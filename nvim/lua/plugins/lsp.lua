@@ -154,6 +154,7 @@ return {
         'lemminx', -- xml / urdf / xacro
         'neocmake',
         'docker_language_server',
+        'foam_ls', -- OpenFOAM dictionaries
       }
     end,
   },
@@ -174,6 +175,8 @@ return {
         'lemminx',
         'neocmakelsp',
         'docker-language-server',
+        'foam-language-server',
+        'shellcheck', -- bashls uses it for diagnostics
         -- formatters
         'stylua',
         'clang-format',

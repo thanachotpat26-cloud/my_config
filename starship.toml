@@ -11,7 +11,6 @@ truncation_length = 1
 
 [git_branch]
 style = "bold fg:#EF6B6B"
-# format = "git:\\([$branch]($style)\\) "
 format = "[git:\\(](bold fg:#7CD0DE)[$branch]($style)[\\)](bold fg:#7CD0DE) "
 
 [character]

@@ -13,10 +13,12 @@ vim.opt.rtp:prepend(lazypath)
 
 require('lazy').setup('plugins', {
   change_detection = { notify = false },
+  rocks = { enabled = false }, -- no plugin here needs luarocks
   performance = {
     rtp = {
       -- built-in plugins never used here (oil replaces netrw's file browsing)
-      disabled_plugins = { 'gzip', 'tarPlugin', 'zipPlugin', 'tohtml', 'tutor', 'rplugin' },
+      -- rplugin stays enabled: molten-nvim is a Python remote plugin
+      disabled_plugins = { 'gzip', 'tarPlugin', 'zipPlugin', 'tohtml', 'tutor' },
     },
   },
 })

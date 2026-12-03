@@ -1,5 +1,6 @@
 font-size = 14
 
+
 # window
 maximize = true
 window-decoration = false
@@ -8,9 +9,6 @@ window-height = 999
 window-padding-x = 8
 window-padding-y = 4
 theme = Cursor Dark
-
-cursor-style = block 
-cursor-style-blink = true
 
 # background
 background-opacity = 1

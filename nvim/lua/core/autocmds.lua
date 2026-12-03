@@ -5,7 +5,7 @@ vim.api.nvim_create_autocmd('TextYankPost', {
   end,
 })
 vim.api.nvim_create_autocmd('FileType', {
-  pattern = { 'c', 'cpp', 'h', 'hpp', 'xml', 'astro', 'html', 'css', 'javascript' },
+  pattern = { 'c', 'cpp', 'xml', 'astro', 'html', 'css', 'javascript' },
   callback = function()
     vim.opt_local.expandtab = true
     vim.opt_local.shiftwidth = 2

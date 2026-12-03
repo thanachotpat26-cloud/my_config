@@ -1,16 +1,14 @@
 vim.g.mapleader = ' '
 vim.g.maplocalleader = ' '
 
--- Don't probe for Python/Ruby/Perl/Node remote-plugin hosts (cost ~50ms on every .py file).
--- LSP/formatters don't need them.
-vim.g.loaded_python3_provider = 0
+-- dedicated venv for Neovim's Python host (molten-nvim needs pynvim + jupyter_client)
+vim.g.python3_host_prog = vim.fn.expand '~/.local/share/nvim/python-host/bin/python'
 vim.g.loaded_ruby_provider = 0
 vim.g.loaded_perl_provider = 0
 vim.g.loaded_node_provider = 0
 
 local opt = vim.opt
 vim.opt.clipboard = 'unnamedplus'
-opt.number = false
 opt.mouse = 'a'
 opt.showmode = true
 opt.undofile = true
@@ -18,7 +16,7 @@ opt.signcolumn = 'no'
 opt.cursorline = false
 opt.scrolloff = 8
 opt.confirm = false
-opt.guicursor = ''
+opt.guicursor = 'n-v-c-sm:block,i-ci-ve:ver25,r-cr-o:hor20'
 opt.incsearch = true
 opt.fillchars = { eob = ' ' }
 vim.opt.tabstop = 4
