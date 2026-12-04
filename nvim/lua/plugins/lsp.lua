@@ -141,9 +141,6 @@ return {
       for name, server in pairs(servers) do
         vim.lsp.config(name, server)
       end
-
-      -- Explicit list instead of mason-lspconfig (which loaded the Mason registry on every file open).
-      -- Each server only attaches to its own filetypes. Add new ones here.
       vim.lsp.enable {
         'clangd',
         'pyright',

@@ -88,23 +88,6 @@ step "uv (installs JupyterLab below)"
 have uv || curl -LsSf https://astral.sh/uv/install.sh | env UV_NO_MODIFY_PATH=1 sh
 
 # ---------------------------------------------------------------------------
-step "JupyterLab (self-hosted at http://localhost:8888, autocomplete as you type)"
-have jupyter-lab || uv tool install --quiet jupyterlab --with ipykernel
-settings="$(uv tool dir)/jupyterlab/share/jupyter/lab/settings"
-mkdir -p "$settings" "$HOME/.jupyter" "$HOME/.config/systemd/user"
-ln -sf "$REPO/jupyter/overrides.json" "$settings/overrides.json"
-if [ ! -f "$HOME/.jupyter/token.env" ]; then # login token, private to this machine
-  (umask 077 && echo "JUPYTER_TOKEN=$(python3 -c 'import secrets; print(secrets.token_hex(24))')" >"$HOME/.jupyter/token.env")
-fi
-ln -sf "$REPO/jupyter/jupyter-lab.service" "$HOME/.config/systemd/user/jupyter-lab.service"
-if systemctl --user daemon-reload 2>/dev/null; then
-  systemctl --user enable --now jupyter-lab.service
-  note "open: http://localhost:8888/lab?token=$(cut -d= -f2 "$HOME/.jupyter/token.env")"
-else
-  note "no systemd user session: start it with  env \$(cat ~/.jupyter/token.env) jupyter-lab --no-browser"
-fi
-
-# ---------------------------------------------------------------------------
 step "Link configs into ~/.config"
 for name in nvim tmux ghostty starship.toml; do
   src="$REPO/$name" dst="$HOME/.config/$name"
@@ -133,11 +116,32 @@ step "Language servers and formatters (Mason)"
 nvim --headless +MasonToolsInstallSync +qa
 
 # ---------------------------------------------------------------------------
+# after Mason: JupyterLab's language server is Mason's Pyright
+step "JupyterLab (self-hosted at http://localhost:8888, Pyright via jupyterlab-lsp)"
+uv tool install --quiet jupyterlab --with ipykernel --with jupyterlab-lsp
+settings="$(uv tool dir)/jupyterlab/share/jupyter/lab/settings"
+mkdir -p "$settings" "$HOME/.jupyter" "$HOME/.config/systemd/user"
+ln -sf "$REPO/jupyter/overrides.json" "$settings/overrides.json"
+ln -sf "$REPO/jupyter/jupyter_server_config.py" "$HOME/.jupyter/jupyter_server_config.py"
+ln -sf "$REPO/jupyter/jupyter-add-project" "$BIN/jupyter-add-project"
+"$BIN/jupyter-add-project" --refresh >/dev/null
+if [ ! -f "$HOME/.jupyter/token.env" ]; then # login token, private to this machine
+  (umask 077 && echo "JUPYTER_TOKEN=$(python3 -c 'import secrets; print(secrets.token_hex(24))')" >"$HOME/.jupyter/token.env")
+fi
+ln -sf "$REPO/jupyter/jupyter-lab.service" "$HOME/.config/systemd/user/jupyter-lab.service"
+if systemctl --user daemon-reload 2>/dev/null; then
+  systemctl --user enable jupyter-lab.service
+  systemctl --user restart jupyter-lab.service
+  note "open: http://localhost:8888/lab?token=$(cut -d= -f2 "$HOME/.jupyter/token.env")"
+else
+  note "no systemd user session: start it with  env \$(cat ~/.jupyter/token.env) jupyter-lab --no-browser"
+fi
+
+# ---------------------------------------------------------------------------
 step "Done"
 grep -qs '.local/bin' "$HOME/.profile" "$HOME/.bashrc" "$HOME/.zshrc" ||
   note "Add ~/.local/bin to your PATH:  echo 'export PATH=\"\$HOME/.local/bin:\$PATH\"' >> ~/.bashrc"
 have ghostty || note "Optional: install the Ghostty terminal: https://ghostty.org/download"
 have starship || note "Optional: install the Starship prompt: curl -sS https://starship.rs/install.sh | sh"
 note "Open nvim and you're good to go."
-note "Notebooks: JupyterLab at http://localhost:8888. Per project, once:"
-note "  uv add --dev ipykernel && .venv/bin/python -m ipykernel install --user --name <project>"
+note "Notebooks: JupyterLab at http://localhost:8888. In each project, once: jupyter-add-project"
