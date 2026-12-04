@@ -11,7 +11,6 @@ set -euo pipefail
 REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 BIN="$HOME/.local/bin"
 OPT="$HOME/.local/opt"
-PY_HOST="$HOME/.local/share/nvim/python-host" # Neovim's own Python (molten-nvim needs it)
 mkdir -p "$BIN" "$OPT" "$HOME/.config"
 export PATH="$BIN:$PATH"
 
@@ -32,8 +31,8 @@ step "System packages"
 # gcc/g++/make/libc6-dev: build treesitter parsers, telescope-fzf-native, foam-language-server
 # python3-venv: Mason installs some tools from PyPI (Node comes from nodejs.org below, not apt:
 #   apt's npm drags in ~340 node-* packages)
-# imagemagick: inline plots in notebooks; ripgrep/fd: Telescope; fzf: tmux-sessionizer
-PKGS=(git curl tar gzip xz-utils unzip gcc g++ make libc6-dev ripgrep fd-find fzf tmux imagemagick python3 python3-venv)
+# ripgrep/fd: Telescope; fzf: tmux-sessionizer
+PKGS=(git curl tar gzip xz-utils unzip gcc g++ make libc6-dev ripgrep fd-find fzf tmux python3 python3-venv)
 if have apt-get; then
   sudo apt-get update -qq
   sudo apt-get install -y -qq --no-install-recommends "${PKGS[@]}"
@@ -85,11 +84,25 @@ else
 fi
 
 # ---------------------------------------------------------------------------
-step "uv, jupytext and Neovim's Python host (for notebooks)"
+step "uv (installs JupyterLab below)"
 have uv || curl -LsSf https://astral.sh/uv/install.sh | env UV_NO_MODIFY_PATH=1 sh
-have jupytext || uv tool install --quiet jupytext
-[ -x "$PY_HOST/bin/python" ] || uv venv --quiet "$PY_HOST"
-uv pip install --quiet --python "$PY_HOST/bin/python" pynvim jupyter_client nbformat
+
+# ---------------------------------------------------------------------------
+step "JupyterLab (self-hosted at http://localhost:8888, autocomplete as you type)"
+have jupyter-lab || uv tool install --quiet jupyterlab --with ipykernel
+settings="$(uv tool dir)/jupyterlab/share/jupyter/lab/settings"
+mkdir -p "$settings" "$HOME/.jupyter" "$HOME/.config/systemd/user"
+ln -sf "$REPO/jupyter/overrides.json" "$settings/overrides.json"
+if [ ! -f "$HOME/.jupyter/token.env" ]; then # login token, private to this machine
+  (umask 077 && echo "JUPYTER_TOKEN=$(python3 -c 'import secrets; print(secrets.token_hex(24))')" >"$HOME/.jupyter/token.env")
+fi
+ln -sf "$REPO/jupyter/jupyter-lab.service" "$HOME/.config/systemd/user/jupyter-lab.service"
+if systemctl --user daemon-reload 2>/dev/null; then
+  systemctl --user enable --now jupyter-lab.service
+  note "open: http://localhost:8888/lab?token=$(cut -d= -f2 "$HOME/.jupyter/token.env")"
+else
+  note "no systemd user session: start it with  env \$(cat ~/.jupyter/token.env) jupyter-lab --no-browser"
+fi
 
 # ---------------------------------------------------------------------------
 step "Link configs into ~/.config"
@@ -113,9 +126,6 @@ done
 step "Neovim plugins (versions pinned by lazy-lock.json)"
 nvim --headless '+Lazy! restore' +qa
 
-step "Molten remote plugin"
-nvim --headless '+Lazy! load molten-nvim' +UpdateRemotePlugins +qa
-
 step "Treesitter parsers"
 nvim --headless '+lua vim.api.nvim_exec_autocmds("User", { pattern = "VeryLazy" })' +qa
 
@@ -126,6 +136,8 @@ nvim --headless +MasonToolsInstallSync +qa
 step "Done"
 grep -qs '.local/bin' "$HOME/.profile" "$HOME/.bashrc" "$HOME/.zshrc" ||
   note "Add ~/.local/bin to your PATH:  echo 'export PATH=\"\$HOME/.local/bin:\$PATH\"' >> ~/.bashrc"
-have ghostty || note "Optional: install the Ghostty terminal (needed for inline plots): https://ghostty.org/download"
+have ghostty || note "Optional: install the Ghostty terminal: https://ghostty.org/download"
 have starship || note "Optional: install the Starship prompt: curl -sS https://starship.rs/install.sh | sh"
-note "Open nvim and you're good to go. For notebooks, run 'uv add --dev ipykernel' in a project."
+note "Open nvim and you're good to go."
+note "Notebooks: JupyterLab at http://localhost:8888. Per project, once:"
+note "  uv add --dev ipykernel && .venv/bin/python -m ipykernel install --user --name <project>"

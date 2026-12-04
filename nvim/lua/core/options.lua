@@ -1,8 +1,7 @@
 vim.g.mapleader = ' '
 vim.g.maplocalleader = ' '
 
--- dedicated venv for Neovim's Python host (molten-nvim needs pynvim + jupyter_client)
-vim.g.python3_host_prog = vim.fn.expand '~/.local/share/nvim/python-host/bin/python'
+vim.g.loaded_python3_provider = 0
 vim.g.loaded_ruby_provider = 0
 vim.g.loaded_perl_provider = 0
 vim.g.loaded_node_provider = 0

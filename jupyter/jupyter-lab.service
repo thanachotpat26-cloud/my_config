@@ -1,0 +1,13 @@
+# JupyterLab at http://localhost:8888 (only reachable from this machine).
+# Installed by ../install.sh into ~/.config/systemd/user/. Token lives in ~/.jupyter/token.env.
+[Unit]
+Description=JupyterLab (self-hosted, localhost only)
+After=network.target
+
+[Service]
+EnvironmentFile=%h/.jupyter/token.env
+ExecStart=%h/.local/bin/jupyter-lab --no-browser --ip=127.0.0.1 --port=8888 --ServerApp.root_dir=%h
+Restart=on-failure
+
+[Install]
+WantedBy=default.target

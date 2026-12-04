@@ -17,8 +17,7 @@ require('lazy').setup('plugins', {
   performance = {
     rtp = {
       -- built-in plugins never used here (oil replaces netrw's file browsing)
-      -- rplugin stays enabled: molten-nvim is a Python remote plugin
-      disabled_plugins = { 'gzip', 'tarPlugin', 'zipPlugin', 'tohtml', 'tutor' },
+      disabled_plugins = { 'gzip', 'tarPlugin', 'zipPlugin', 'tohtml', 'tutor', 'rplugin' },
     },
   },
 })

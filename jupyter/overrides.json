@@ -1,0 +1,6 @@
+{
+  "@jupyterlab/completer-extension:manager": {
+    "autoCompletion": true,
+    "showDocumentationPanel": true
+  }
+}
